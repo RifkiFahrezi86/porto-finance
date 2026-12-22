@@ -151,7 +151,7 @@ export function Layout() {
             <p className="text-white/25 text-[12px] max-w-xs md:text-right">
               {isAdmin
                 ? "Tombol edit akan muncul di profil, organisasi, proyek, sertifikat, dan kontak."
-                : "Aktifkan mode edit untuk mengganti foto, social link, dan konten portfolio tanpa database."}
+                : "Aktifkan mode edit untuk memperbarui profil, tautan sosial, dan konten portofolio."}
             </p>
             <p className="text-white/20 text-[12px]">
               © 2026 - Personal finance portfolio.

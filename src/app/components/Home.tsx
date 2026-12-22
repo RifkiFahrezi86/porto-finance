@@ -15,20 +15,19 @@ import {
   Trash2,
   GraduationCap,
   Save,
-  Upload,
   Mail,
   Phone,
   Linkedin,
   Instagram,
   Github,
-  ImagePlus,
   Sparkles,
 } from "lucide-react";
 import { useData, type PersonalInfo } from "./DataContext";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 
 const SKILL_ICONS = [LineChart, Landmark, Users, BookOpenCheck, TrendingUp, BarChart3, GraduationCap];
-const profileImgDefault = new URL("../../imports/WhatsApp_Image_2026-04-18_at_17.25.30.jpeg", import.meta.url).href;
+// Keep the public page and editor on the bundled avatar, regardless of saved profile data.
+const profileAvatar = new URL("../../assets/wanderercreative-blank-profile-picture-973460_1920.png", import.meta.url).href;
 
 function clonePersonalInfo(personalInfo: PersonalInfo): PersonalInfo {
   return {
@@ -53,12 +52,6 @@ function toExternalUrl(value: string, type: "linkedin" | "instagram" | "github")
   if (type === "linkedin") return `https://${value}`;
   if (type === "instagram") return `https://instagram.com/${value.replace("@", "")}`;
   return `https://github.com/${value.replace("@", "")}`;
-}
-
-function readFileAsDataUrl(file: File, onLoad: (result: string) => void) {
-  const reader = new FileReader();
-  reader.onload = () => onLoad(reader.result as string);
-  reader.readAsDataURL(file);
 }
 
 function EditProfileModal({
@@ -129,8 +122,6 @@ function EditProfileModal({
     });
   };
 
-  const photoSrc = draft.photo.trim() || profileImgDefault;
-
   return (
     <AnimatePresence>
       <motion.div
@@ -153,7 +144,7 @@ function EditProfileModal({
                 Edit Informasi Profil
               </h2>
               <p className="text-white/35 text-[12px] mt-1">
-                Foto, jurusan, universitas, LinkedIn, Instagram, dan data profil lain akan langsung berubah di halaman portfolio.
+                Perbarui jurusan, universitas, tautan media sosial, dan informasi profil lainnya.
               </p>
             </div>
             <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/8 text-white/50 hover:text-white transition-colors">
@@ -165,37 +156,14 @@ function EditProfileModal({
             <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-6">
               <div className="rounded-2xl p-5 space-y-4" style={sectionStyle}>
                 <div>
-                  <p className="text-amber-400 text-[11px] tracking-[3px] uppercase mb-2">Foto Profil</p>
+                  <p className="text-amber-400 text-[11px] tracking-[3px] uppercase mb-2">Avatar profil</p>
                   <p className="text-white/35 text-[12px] leading-relaxed">
-                    Card jurusan dan universitas di hero akan ikut berubah dari data ini.
+                    Portofolio ini menggunakan avatar netral.
                   </p>
                 </div>
                 <div className="relative rounded-2xl overflow-hidden border border-amber-400/20 aspect-[4/5]">
-                  <ImageWithFallback src={photoSrc} alt={draft.name} className="w-full h-full object-cover" />
+                  <ImageWithFallback src={profileAvatar} alt="Avatar profil" className="w-full h-full object-contain bg-[#e5e6e7]" />
                 </div>
-                <div>
-                  {label("URL Foto Profil")}
-                  <input
-                    className={inputCls}
-                    style={inputStyle}
-                    value={draft.photo}
-                    onChange={(event) => setDraft({ ...draft, photo: event.target.value })}
-                    placeholder="https://..."
-                  />
-                </div>
-                <label className="inline-flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl text-[13px] text-amber-400 border border-amber-400/20 hover:border-amber-400/40 hover:bg-amber-400/10 transition-colors cursor-pointer">
-                  <Upload size={14} /> Upload Foto
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (!file) return;
-                      readFileAsDataUrl(file, (result) => setDraft({ ...draft, photo: result }));
-                    }}
-                  />
-                </label>
               </div>
 
               <div className="space-y-6">
@@ -511,7 +479,6 @@ export function Home() {
   const [editOpen, setEditOpen] = useState(false);
   const [draft, setDraft] = useState<PersonalInfo>(() => clonePersonalInfo(personalInfo));
 
-  const profileSrc = personalInfo.photo.trim() || profileImgDefault;
   const socialLinks = [
     personalInfo.linkedin ? { icon: Linkedin, label: "LinkedIn", href: toExternalUrl(personalInfo.linkedin, "linkedin") } : null,
     personalInfo.instagram ? { icon: Instagram, label: "Instagram", href: toExternalUrl(personalInfo.instagram, "instagram") } : null,
@@ -553,7 +520,7 @@ export function Home() {
               <div>
                 <p className="text-amber-400 text-[12px] tracking-[2px] uppercase mb-1">Mode Edit Aktif</p>
                 <p className="text-white/55 text-[13px] leading-relaxed">
-                  Foto profil, card jurusan-universitas, LinkedIn, Instagram, dan data akademik bisa diubah langsung dari tombol edit di halaman ini.
+                  Gunakan tombol edit untuk memperbarui jurusan, universitas, tautan sosial, dan data akademik.
                 </p>
               </div>
             </div>
@@ -631,14 +598,8 @@ export function Home() {
               <div className="relative rounded-[32px] overflow-hidden border border-amber-400/20" style={{ background: "rgba(6, 23, 40, 0.68)", boxShadow: "0 24px 80px rgba(0,0,0,0.35)" }}>
                 <div className="absolute inset-x-0 top-0 h-28 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(2,12,27,0.2), transparent)" }} />
                 <div className="aspect-[4/5] overflow-hidden">
-                  <ImageWithFallback src={profileSrc} alt={personalInfo.name} className="w-full h-full object-cover" />
+                  <ImageWithFallback src={profileAvatar} alt="Avatar profil" className="w-full h-full object-contain bg-[#e5e6e7]" />
                 </div>
-
-                {isAdmin && (
-                  <button onClick={openEdit} className="absolute top-3 right-3 sm:top-4 sm:right-4 inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-[12px] text-black font-semibold shadow-lg" style={{ background: "linear-gradient(135deg, #FBBF24, #F59E0B)" }}>
-                    <ImagePlus size={14} /> Ganti Foto
-                  </button>
-                )}
 
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="absolute left-3 right-3 bottom-3 sm:left-5 sm:right-5 sm:bottom-5 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 border border-amber-400/18 backdrop-blur-xl" style={{ background: "rgba(4, 18, 34, 0.88)" }}>
                   <div className="flex items-start justify-between gap-3">
